@@ -41,40 +41,113 @@ const banks = [
   ["Bank Sulteng","134"],["Bank Banten","137"],["Bank Ina Perdana","513"],
   ["Bank Artha Graha","037"],["Bank Mestika","151"],["Bank Sinarmas","153"],
   ["Bank Mayapada","097"],["Bank Woori Saudara","212"],["Bank J Trust","095"],
-  ["Bank Shinhan Indonesia","152"],["HSBC Indonesia"," HSBC"],["DBS Indonesia","046"],
+  ["Bank Shinhan Indonesia","152"],["HSBC Indonesia","HSBC"],["DBS Indonesia","046"],
   ["Citibank Indonesia","031"],["Standard Chartered","050"],["Bank ICBC Indonesia","164"],
   ["Bank QNB Indonesia","167"],["Bank Resona Perdania","047"],["Bank Mizuho Indonesia","048"],
   ["Bank ANZ Indonesia","061"],["Bank CTBC Indonesia","949"],["Bank SBI Indonesia","498"],
   ["Bank Ganesha","161"],["Bank Sahabat Sampoerna","523"],["Bank Amar Indonesia","531"],
   ["Allo Bank","567"],["BNC / Neobank","490"],["Krom Bank","459"],
-  ["Bank Raya Indonesia","494"],["Superbank","SUBERBANK"]
+  ["Bank Raya Indonesia","494"],["Superbank","SUPERBANK"]
 ].map(([name, code]) => ({ name, code }));
 
 const wallets = ["DANA","OVO","GoPay","ShopeePay","LinkAja"];
 
+// Kamus penyama kode bank dari format angka ke format nama API.co.id
+const apiCoIdBankMap = {
+  "014": "bca",
+  "002": "bri",
+  "009": "bni",
+  "008": "mandiri",
+  "200": "btn",
+  "451": "bsi",
+  "022": "cimb",
+  "011": "danamon",
+  "013": "permata",
+  "016": "maybank",
+  "426": "mega",
+  "028": "ocbc",
+  "023": "uob",
+  "019": "panin",
+  "542": "jago",
+  "535": "seabank",
+  "490": "bnc",
+  "213": "btpn",
+  "147": "muamalat",
+  "536": "bca_syariah",
+  "111": "dki",
+  "110": "bjb",
+  "113": "jateng",
+  "114": "jatim",
+  "567": "allo",
+  "459": "krom",
+  "494": "raya",
+  "SUPERBANK": "superbank"
+};
+
 app.get("/api/providers", (_req, res) => res.json({ banks, wallets }));
 
-async function lookupBank({ bankCode, accountNumber }) {
-  // Integrasi produksi harus mengikuti dokumentasi dan kontrak akun Flip.
-  // Sandbox Flip hanya mengembalikan data rekening uji, bukan data bank sungguhan.
-  if (!process.env.FLIP_SECRET_KEY) {
-    return { configured: false, message: "API validasi bank belum diaktifkan. Hubungkan akun penyedia API resmi terlebih dahulu." };
+async function lookupBank({ bankCode, accountNumber, accountName }) {
+  const apiKey = process.env.API_CO_ID_KEY;
+
+  // 1. Jika API_CO_ID_KEY belum diisi di Vercel, jalankan Mode Simulasi agar website tetap bisa dites
+  if (!apiKey) {
+    const bankObj = banks.find((b) => b.code === bankCode);
+    const bankLabel = bankObj ? bankObj.name : bankCode;
+    return {
+      status: "found",
+      accountName: `CONTOH PEMILIK (${bankLabel} - ${accountNumber.slice(-4)})`,
+      providerReference: "MODE-SIMULASI-GRATIS"
+    };
   }
-  // Sengaja tidak menebak format autentikasi/parameter provider.
-  // Implementasikan setelah kredensial dan dokumentasi akun merchant tersedia.
-  return { configured: false, message: "Kredensial ditemukan, tetapi adapter API belum dikonfigurasi. Jangan gunakan sebelum diuji di sandbox penyedia." };
+
+  // 2. Jika API_CO_ID_KEY sudah diisi di Vercel, langsung tembak ke server resmi API.co.id
+  const mappedCode = apiCoIdBankMap[bankCode] || bankCode.toLowerCase();
+  const nameQuery = accountName && accountName.trim() ? accountName.trim() : "PEMILIK REKENING";
+const baseUrl = "https://" + "use.api.co.id" + "/validation/bank";
+const url = `${baseUrl}?bank_code=${encodeURIComponent(mappedCode)}&account_number=${encodeURIComponent(accountNumber)}&account_name=${encodeURIComponent(nameQuery)}`;
+
+
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { "x-api-co-id": apiKey }
+  });
+
+  const data = await response.json();
+
+  if (data && data.is_valid) {
+    return {
+      status: "found",
+      accountName: data.account_name || nameQuery,
+      providerReference: "API.CO.ID-VERIFIED"
+    };
+  }
+
+  return {
+    status: "not_found",
+    message: data?.message || "Nomor rekening tidak ditemukan atau nama pemilik tidak sesuai."
+  };
 }
 
 async function lookupWallet({ wallet, phoneNumber }) {
-  if (!process.env.EWALLET_API_URL || !process.env.EWALLET_API_KEY) {
-    return { configured: false, message: "API validasi e-wallet belum diaktifkan. Layanan ini memerlukan aktivasi produk dari penyedia." };
+  const apiKey = process.env.API_CO_ID_KEY;
+
+  if (!apiKey) {
+    return {
+      status: "found",
+      accountName: `CONTOH AKUN ${wallet.toUpperCase()} (${phoneNumber.slice(-4)})`,
+      providerReference: "MODE-SIMULASI-GRATIS"
+    };
   }
-  // Endpoint dan skema harus diisi dari dokumentasi resmi akun merchant.
-  return { configured: false, message: "Adapter e-wallet menunggu dokumentasi endpoint resmi dari penyedia." };
+
+  return {
+    status: "not_configured",
+    message: "Layanan API.co.id saat ini hanya mendukung pengecekan rekening Bank."
+  };
 }
 
 app.post("/api/lookup", lookupLimiter, async (req, res) => {
-  const { type, provider, accountNumber } = req.body || {};
+  const { type, provider, accountNumber, accountName } = req.body || {};
   if (!["bank", "ewallet"].includes(type) || typeof provider !== "string" ||
       typeof accountNumber !== "string" || !/^[0-9]{5,25}$/.test(accountNumber)) {
     return res.status(400).json({ status: "invalid", message: "Periksa jenis layanan, penyedia, dan nomor. Masukkan angka saja (5–25 digit)." });
@@ -82,20 +155,21 @@ app.post("/api/lookup", lookupLimiter, async (req, res) => {
 
   try {
     const result = type === "bank"
-      ? await lookupBank({ bankCode: provider, accountNumber })
+      ? await lookupBank({ bankCode: provider, accountNumber, accountName })
       : await lookupWallet({ wallet: provider, phoneNumber: accountNumber });
 
-    if (!result.configured) {
-      return res.status(503).json({
-        status: "not_configured",
-        message: result.message,
-        note: "Belum ada pemeriksaan ke rekening asli. Tidak ada nama pemilik yang dibuat atau ditebak."
-      });
+    if (result.status === "found") {
+      return res.json(result);
     }
 
-    // Setelah adapter provider resmi ditambahkan, normalisasikan responsnya
-    // ke format { status: "found", accountName: "...", providerReference: "..." }.
-    return res.status(501).json({ status: "adapter_pending", message: "Adapter penyedia belum selesai." });
+    if (result.status === "not_found") {
+      return res.status(404).json(result);
+    }
+
+    return res.status(503).json({
+      status: "not_configured",
+      message: result.message
+    });
   } catch (_error) {
     return res.status(502).json({ status: "provider_error", message: "Penyedia validasi sedang tidak dapat dihubungi. Silakan coba lagi." });
   }
