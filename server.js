@@ -52,124 +52,115 @@ const banks = [
 
 const wallets = ["DANA","OVO","GoPay","ShopeePay","LinkAja"];
 
-// Kamus penyama kode bank dari format angka ke format nama API.co.id
-const apiCoIdBankMap = {
+// Kamus kode bank & e-wallet standar Flip API
+const flipCodeMap = {
   "014": "bca",
   "002": "bri",
   "009": "bni",
   "008": "mandiri",
   "200": "btn",
-  "451": "bsi",
+  "451": "bsm",
   "022": "cimb",
   "011": "danamon",
   "013": "permata",
-  "016": "maybank",
+  "016": "bii",
   "426": "mega",
   "028": "ocbc",
   "023": "uob",
   "019": "panin",
-  "542": "jago",
+  "542": "artos",
   "535": "seabank",
   "490": "bnc",
   "213": "btpn",
   "147": "muamalat",
-  "536": "bca_syariah",
+  "536": "bca_syr",
   "111": "dki",
   "110": "bjb",
   "113": "jateng",
   "114": "jatim",
-  "567": "allo",
-  "459": "krom",
-  "494": "raya",
-  "SUPERBANK": "superbank"
+  "567": "harda",
+  "DANA": "dana",
+  "OVO": "ovo",
+  "GoPay": "gopay",
+  "ShopeePay": "shopeepay",
+  "LinkAja": "linkaja"
 };
 
 app.get("/api/providers", (_req, res) => res.json({ banks, wallets }));
 
-async function lookupBank({ bankCode, accountNumber, accountName }) {
-  const apiKey = process.env.API_CO_ID_KEY;
+async function queryFlipInquiry({ bankCode, accountNumber }) {
+  const secretKey = process.env.FLIP_SECRET_KEY;
 
-  // 1. Jika API_CO_ID_KEY belum diisi di Vercel, jalankan Mode Simulasi agar website tetap bisa dites
-  if (!apiKey) {
+  // Mode Simulasi Otomatis jika FLIP_SECRET_KEY belum diisi di Vercel
+  if (!secretKey) {
     const bankObj = banks.find((b) => b.code === bankCode);
-    const bankLabel = bankObj ? bankObj.name : bankCode;
+    const label = bankObj ? bankObj.name : bankCode;
     return {
       status: "found",
-      accountName: `CONTOH PEMILIK (${bankLabel} - ${accountNumber.slice(-4)})`,
+      accountName: `CONTOH PEMILIK (${label} - ${accountNumber.slice(-4)})`,
       providerReference: "MODE-SIMULASI-GRATIS"
     };
   }
 
-  // 2. Jika API_CO_ID_KEY sudah diisi di Vercel, langsung tembak ke server resmi API.co.id
-  const mappedCode = apiCoIdBankMap[bankCode] || bankCode.toLowerCase();
-  const nameQuery = accountName && accountName.trim() ? accountName.trim() : "PEMILIK REKENING";
-const baseUrl = "https://" + "use.api.co.id" + "/validation/bank";
-const url = `${baseUrl}?bank_code=${encodeURIComponent(mappedCode)}&account_number=${encodeURIComponent(accountNumber)}&account_name=${encodeURIComponent(nameQuery)}`;
+  // Mode Asli Flip Bank Account Inquiry
+  const isSandbox = process.env.FLIP_ENV === "sandbox";
+  const host = isSandbox ? "bigflip.id/big_sandbox_api" : "bigflip.id/api";
+  const url = `https://${host}/v2/disbursement/bank-account-inquiry`;
+  const authHeader = "Basic " + Buffer.from(`${secretKey}:`).toString("base64");
 
-
+  const bodyParams = new URLSearchParams();
+  bodyParams.append("account_number", accountNumber);
+  bodyParams.append("bank_code", bankCode);
 
   const response = await fetch(url, {
-    method: "GET",
-    headers: { "x-api-co-id": apiKey }
+    method: "POST",
+    headers: {
+      "Authorization": authHeader,
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: bodyParams.toString()
   });
 
   const data = await response.json();
 
-  if (data && data.is_valid) {
+  if (data && data.status === "SUCCESS" && data.account_holder) {
     return {
       status: "found",
-      accountName: data.account_name || nameQuery,
-      providerReference: "API.CO.ID-VERIFIED"
+      accountName: data.account_holder,
+      providerReference: String(data.id || "FLIP-VERIFIED")
+    };
+  }
+
+  if (data && data.status === "PENDING") {
+    return {
+      status: "not_found",
+      message: "Permintaan sedang diproses oleh bank. Silakan klik Cek Sekarang sekali lagi."
     };
   }
 
   return {
     status: "not_found",
-    message: data?.message || "Nomor rekening tidak ditemukan atau nama pemilik tidak sesuai."
-  };
-}
-
-async function lookupWallet({ wallet, phoneNumber }) {
-  const apiKey = process.env.API_CO_ID_KEY;
-
-  if (!apiKey) {
-    return {
-      status: "found",
-      accountName: `CONTOH AKUN ${wallet.toUpperCase()} (${phoneNumber.slice(-4)})`,
-      providerReference: "MODE-SIMULASI-GRATIS"
-    };
-  }
-
-  return {
-    status: "not_configured",
-    message: "Layanan API.co.id saat ini hanya mendukung pengecekan rekening Bank."
+    message: data?.message || "Nomor rekening atau akun e-wallet tidak ditemukan."
   };
 }
 
 app.post("/api/lookup", lookupLimiter, async (req, res) => {
-  const { type, provider, accountNumber, accountName } = req.body || {};
+  const { type, provider, accountNumber } = req.body || {};
   if (!["bank", "ewallet"].includes(type) || typeof provider !== "string" ||
       typeof accountNumber !== "string" || !/^[0-9]{5,25}$/.test(accountNumber)) {
     return res.status(400).json({ status: "invalid", message: "Periksa jenis layanan, penyedia, dan nomor. Masukkan angka saja (5–25 digit)." });
   }
 
+  const mappedCode = flipCodeMap[provider] || provider.toLowerCase();
+
   try {
-    const result = type === "bank"
-      ? await lookupBank({ bankCode: provider, accountNumber, accountName })
-      : await lookupWallet({ wallet: provider, phoneNumber: accountNumber });
+    const result = await queryFlipInquiry({ bankCode: mappedCode, accountNumber });
 
     if (result.status === "found") {
       return res.json(result);
     }
 
-    if (result.status === "not_found") {
-      return res.status(404).json(result);
-    }
-
-    return res.status(503).json({
-      status: "not_configured",
-      message: result.message
-    });
+    return res.status(404).json(result);
   } catch (_error) {
     return res.status(502).json({ status: "provider_error", message: "Penyedia validasi sedang tidak dapat dihubungi. Silakan coba lagi." });
   }

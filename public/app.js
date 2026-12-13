@@ -1,7 +1,5 @@
 const providerSelect = document.querySelector("#provider");
 const accountInput = document.querySelector("#account");
-const accountNameInput = document.querySelector("#accountName");
-const nameField = document.querySelector("#name-field");
 const submitButton = document.querySelector("#submit");
 const resultBox = document.querySelector("#result");
 const hint = document.querySelector("#hint");
@@ -44,9 +42,6 @@ function populateProviders() {
   document.querySelector('label[for="account"]').textContent = currentType === "bank" ? "Nomor rekening" : "Nomor HP akun e-wallet";
   accountInput.placeholder = currentType === "bank" ? "Masukkan nomor rekening" : "Contoh: 08xxxxxxxxxx";
   hint.textContent = "Masukkan angka saja, tanpa spasi atau tanda baca.";
-  if (nameField) {
-    nameField.style.display = currentType === "bank" ? "block" : "none";
-  }
 }
 
 document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => {
@@ -62,11 +57,9 @@ accountInput.addEventListener("input", () => {
 submitButton.addEventListener("click", async () => {
   const provider = providerSelect.value;
   const accountNumber = accountInput.value.trim();
-  const accountName = accountNameInput ? accountNameInput.value.trim() : "";
 
   if (!provider) return showResult("warning", "Pilih penyedia terlebih dahulu", "Pilih bank atau e-wallet dari daftar.");
   if (!/^[0-9]{5,25}$/.test(accountNumber)) return showResult("warning", "Nomor belum valid", "Masukkan 5 sampai 25 digit angka. Untuk e-wallet, gunakan nomor HP akun.");
-  if (currentType === "bank" && !accountName) return showResult("warning", "Nama pemilik belum diisi", "Masukkan nama pemilik rekening yang ingin dicocokkan.");
 
   submitButton.disabled = true;
   submitButton.textContent = "MEMERIKSA...";
@@ -76,7 +69,7 @@ submitButton.addEventListener("click", async () => {
     const response = await fetch("/api/lookup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: currentType, provider, accountNumber, accountName })
+      body: JSON.stringify({ type: currentType, provider, accountNumber })
     });
     const data = await response.json();
     if (response.ok) showResult("success", "Nama pemilik ditemukan", data.accountName);
