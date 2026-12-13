@@ -1,45 +1,62 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Layanan informasi pemeriksaan rekening bank dan dompet digital Indonesia.">
-<title>CEK REKENING ONLINE</title><link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Layanan informasi pemeriksaan rekening bank dan dompet digital Indonesia.">
+  <title>CEK REKENING ONLINE</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">LAYANAN INFORMASI</div>
-    <h1>CEK REKENING ONLINE</h1>
-    <p>Periksa informasi rekening bank dan dompet digital melalui layanan validasi resmi.</p>
-  </div>
-</header>
-<main class="wrap main">
-  <section class="panel">
-    <h2>Periksa nomor rekening</h2>
-    <div class="field">
-      <label>Jenis rekening</label>
-      <div class="tabs" role="group" aria-label="Jenis rekening">
-        <button class="tab active" type="button" data-type="bank">Bank</button>
-        <button class="tab" type="button" data-type="ewallet">E-Wallet</button>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">LAYANAN INFORMASI</div>
+      <h1>CEK REKENING ONLINE</h1>
+      <p>Periksa informasi rekening bank dan dompet digital melalui layanan validasi resmi.</p>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <section class="panel">
+      <h2>Periksa nomor rekening</h2>
+      <div class="field">
+        <label>Jenis rekening</label>
+        <div class="tabs" role="group" aria-label="Jenis rekening">
+          <button class="tab active" type="button" data-type="bank">Bank</button>
+          <button class="tab" type="button" data-type="ewallet">E-Wallet</button>
+        </div>
       </div>
-    </div>
-    <div class="field">
-      <label for="provider">Nama bank</label>
-      <select id="provider"><option value="">Memuat daftar...</option></select>
-    </div>
-    <div class="field">
-      <label for="account">Nomor rekening</label>
-      <input id="account" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="Masukkan nomor rekening">
-      <small id="hint">Masukkan angka saja, tanpa spasi atau tanda baca.</small>
-    </div>
-    <button id="submit" class="primary">CEK SEKARANG</button>
-    <div id="result" class="result info" role="status" aria-live="polite">
-      <strong>Siap melakukan pemeriksaan</strong>
-      <p>Pilih bank atau e-wallet dan masukkan nomor rekening.</p>
-    </div>
-    <div class="notice"><b>Catatan penting:</b> Hasil hanya dapat ditampilkan jika layanan terhubung dengan penyedia validasi resmi. Status “tidak ditemukan” bukan jaminan rekening aman atau bebas penipuan. Jangan pernah memasukkan PIN, OTP, kata sandi, atau kode keamanan.</div>
-  </section>
-  <footer>© <span id="year"></span> CEK REKENING ONLINE · Gunakan informasi secara bertanggung jawab.</footer>
-</main>
-<script src="/app.js"></script>
-</body></html>
+
+      <div class="field">
+        <label for="provider">Nama bank</label>
+        <select id="provider"><option value="">Memuat daftar...</option></select>
+      </div>
+
+      <div class="field">
+        <label for="account">Nomor rekening</label>
+        <input id="account" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="Masukkan nomor rekening">
+        <small id="hint">Masukkan angka saja, tanpa spasi atau tanda baca.</small>
+      </div>
+
+      <div class="field" id="name-field">
+        <label for="accountName">Nama pemilik rekening</label>
+        <input id="accountName" type="text" autocomplete="off" maxlength="100" placeholder="Masukkan nama pemilik rekening sesuai buku tabungan">
+        <small>Diperlukan untuk mencocokkan kecocokan nama dengan nomor rekening.</small>
+      </div>
+
+      <button id="submit" class="primary">CEK SEKARANG</button>
+
+      <div id="result" class="result info" role="status" aria-live="polite">
+        <strong>Siap melakukan pemeriksaan</strong>
+        <p>Pilih bank atau e-wallet dan masukkan nomor rekening.</p>
+      </div>
+
+      <div class="notice"><b>Catatan penting:</b> Hasil hanya dapat ditampilkan jika layanan terhubung dengan penyedia validasi resmi. Status "tidak ditemukan" bukan jaminan rekening aman atau bebas penipuan. Jangan pernah memasukkan PIN, OTP, kata sandi, atau kode keamanan.</div>
+    </section>
+
+    <footer>&copy; <span id="year"></span> CEK REKENING ONLINE &middot; Gunakan informasi secara bertanggung jawab.</footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
