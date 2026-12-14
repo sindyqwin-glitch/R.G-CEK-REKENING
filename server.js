@@ -24,124 +24,118 @@ const lookupLimiter = rateLimit({
 });
 
 const banks = [
-  ["BCA","014"],["BRI","002"],["BNI","009"],["Bank Mandiri","008"],
-  ["BTN","200"],["BSI","451"],["CIMB Niaga","022"],["Danamon","011"],
-  ["PermataBank","013"],["Maybank Indonesia","016"],["Bank Mega","426"],
-  ["OCBC Indonesia","028"],["UOB Indonesia","023"],["Panin Bank","019"],
-  ["Bank Jago","542"],["SeaBank","535"],["Bank Neo Commerce","490"],
-  ["BTPN / SMBC Indonesia","213"],["Bank Muamalat","147"],["BCA Syariah","536"],
-  ["Bank Mega Syariah","506"],["Bank DKI","111"],["Bank BJB","110"],
-  ["Bank Jateng","113"],["Bank Jatim","114"],["Bank DIY","112"],
-  ["Bank Jambi","115"],["Bank Aceh Syariah","116"],["Bank Sumut","117"],
-  ["Bank Nagari","118"],["Bank Riau Kepri Syariah","119"],["Bank Sumsel Babel","120"],
-  ["Bank Lampung","121"],["Bank Kalsel","122"],["Bank Kalbar","123"],
-  ["Bank Kaltimtara","124"],["Bank Kalteng","125"],["Bank Sulselbar","126"],
-  ["Bank SulutGo","127"],["Bank NTB Syariah","128"],["Bank NTT","130"],
-  ["Bank Maluku Malut","131"],["Bank Papua","132"],["Bank Bengkulu","133"],
-  ["Bank Sulteng","134"],["Bank Banten","137"],["Bank Ina Perdana","513"],
-  ["Bank Artha Graha","037"],["Bank Mestika","151"],["Bank Sinarmas","153"],
-  ["Bank Mayapada","097"],["Bank Woori Saudara","212"],["Bank J Trust","095"],
-  ["Bank Shinhan Indonesia","152"],["HSBC Indonesia","HSBC"],["DBS Indonesia","046"],
-  ["Citibank Indonesia","031"],["Standard Chartered","050"],["Bank ICBC Indonesia","164"],
-  ["Bank QNB Indonesia","167"],["Bank Resona Perdania","047"],["Bank Mizuho Indonesia","048"],
-  ["Bank ANZ Indonesia","061"],["Bank CTBC Indonesia","949"],["Bank SBI Indonesia","498"],
-  ["Bank Ganesha","161"],["Bank Sahabat Sampoerna","523"],["Bank Amar Indonesia","531"],
-  ["Allo Bank","567"],["BNC / Neobank","490"],["Krom Bank","459"],
-  ["Bank Raya Indonesia","494"],["Superbank","SUPERBANK"]
+  ["BCA","bca"],["BRI","bri"],["BNI","bni"],["Bank Mandiri","mandiri"],
+  ["BTN","btn"],["BSI (Bank Syariah Indonesia)","bsm"],["CIMB Niaga","cimb"],["Danamon","danamon"],
+  ["PermataBank","permata"],["Maybank Indonesia","bii"],["Bank Mega","mega"],
+  ["OCBC Indonesia","ocbc"],["UOB Indonesia / TMRW","uob"],["Panin Bank","panin"],
+  ["Bank Jago","artos"],["SeaBank","kesejahteraan_ekonomi"],["Bank Neo Commerce","yudha_bakti"],
+  ["BTPN / SMBC Indonesia","tabungan_pensiunan_nasional"],["Bank Muamalat","muamalat"],["BCA Syariah","bca_syr"],
+  ["Bank Mega Syariah","mega_syr"],["Blu / BCA Digital","royal"],["LINE Bank / KEB Hana","hana"],
+  ["Nobu Bank","nationalnobu"],["Bank Saqu","saqu"],["Bank DKI","dki"],["Bank BJB","bjb"],
+  ["Bank Jateng","jawa_tengah"],["Bank Jatim","jawa_timur"],["Bank DIY","daerah_istimewa"],
+  ["Bank Jambi","jambi"],["Bank Aceh Syariah","aceh"],["Bank Sumut","sumut"],
+  ["Bank Nagari","sumatera_barat"],["Bank Riau Kepri","riau_dan_kepri"],["Bank Sumsel Babel","sumsel_dan_babel"],
+  ["Bank Lampung","lampung"],["Bank Kalsel","kalimantan_selatan"],["Bank Kalbar","kalimantan_barat"],
+  ["Bank Kaltimtara","kalimantan_timur"],["Bank Kalteng","kalimantan_tengah"],["Bank Sulselbar","sulselbar"],
+  ["Bank SulutGo","sulut"],["Bank NTB Syariah","nusa_tenggara_barat"],["Bank NTT","nusa_tenggara_timur"],
+  ["Bank Maluku","maluku"],["Bank Papua","papua"],["Bank Bengkulu","bengkulu"],
+  ["Bank Sulteng","sulawesi"],["Bank Banten","banten"],["BPD Bali","bali"],["Bank Ina Perdana","ina_perdana"],
+  ["Bank Artha Graha","artha"],["Bank Mestika","mestika_dharma"],["Bank Sinarmas","sinarmas"],
+  ["Bank Mayapada","mayapada"],["Bank Woori Saudara","woori"],["Bank J Trust","mutiara"],
+  ["Bank Shinhan Indonesia","shinhan"],["HSBC Indonesia","hsbc"],["DBS Indonesia","dbs"],
+  ["Citibank Indonesia","citibank"],["Standard Chartered","standard_chartered"],["Bank ICBC Indonesia","icbc"],
+  ["Bank QNB Indonesia","qnb_kesawan"],["Bank Resona Perdania","resona_perdania"],["Bank Mizuho Indonesia","mizuho"],
+  ["Bank ANZ Indonesia","anz"],["Bank CTBC Indonesia","chinatrust"],["Bank SBI Indonesia","sbi_indonesia"],
+  ["Bank Ganesha","ganesha"],["Bank Sahabat Sampoerna","sahabat_sampoerna"],["Bank Amar Indonesia","amar"],
+  ["Allo Bank","harda"],["Krom Bank","krom"],["Bank Raya Indonesia","agroniaga"],["Superbank","super_bank"]
 ].map(([name, code]) => ({ name, code }));
 
 const wallets = ["DANA","OVO","GoPay","ShopeePay","LinkAja"];
-
-// Kamus kode bank & e-wallet standar Flip API
-const flipCodeMap = {
-  "014": "bca",
-  "002": "bri",
-  "009": "bni",
-  "008": "mandiri",
-  "200": "btn",
-  "451": "bsm",
-  "022": "cimb",
-  "011": "danamon",
-  "013": "permata",
-  "016": "bii",
-  "426": "mega",
-  "028": "ocbc",
-  "023": "uob",
-  "019": "panin",
-  "542": "artos",
-  "535": "seabank",
-  "490": "bnc",
-  "213": "btpn",
-  "147": "muamalat",
-  "536": "bca_syr",
-  "111": "dki",
-  "110": "bjb",
-  "113": "jateng",
-  "114": "jatim",
-  "567": "harda",
-  "DANA": "dana",
-  "OVO": "ovo",
-  "GoPay": "gopay",
-  "ShopeePay": "shopeepay",
-  "LinkAja": "linkaja"
-};
+const walletCodes = { DANA: "dana", OVO: "ovo", GoPay: "gopay", ShopeePay: "shopeepay", LinkAja: "linkaja" };
+const bankCodes = new Set(banks.map(b => b.code));
 
 app.get("/api/providers", (_req, res) => res.json({ banks, wallets }));
 
-async function queryFlipInquiry({ bankCode, accountNumber }) {
-  const secretKey = process.env.FLIP_SECRET_KEY;
+const PROVIDER = (process.env.ACCOUNT_LOOKUP_PROVIDER || "flip").toLowerCase();
+const FLIP_BASE_URL = (process.env.FLIP_BASE_URL || "https://api-sandbox.flip.id/api").replace(/\/+$/, "");
+const REYBONG_BASE_URL = process.env.REYBONG_BASE_URL || "https://games.reybong.com/api_bank_ewallet.php";
+const TIMEOUT_MS = 15000;
 
-  // Mode Simulasi Otomatis jika FLIP_SECRET_KEY belum diisi di Vercel
-  if (!secretKey) {
-    const bankObj = banks.find((b) => b.code === bankCode);
-    const label = bankObj ? bankObj.name : bankCode;
-    return {
-      status: "found",
-      accountName: `CONTOH PEMILIK (${label} - ${accountNumber.slice(-4)})`,
-      providerReference: "MODE-SIMULASI-GRATIS"
-    };
-  }
+const result = (httpStatus, status, message, extra = {}) => ({ httpStatus, status, message, ...extra });
+const notConfigured = (envName) => result(503, "not_configured", `API belum diaktifkan. Isi ${envName} di file .env.`);
+const authError = () => result(502, "provider_auth_error", "Kunci API ditolak oleh penyedia. Periksa konfigurasi API key.");
+const rateLimited = () => result(429, "rate_limited", "Kuota pemeriksaan sedang habis. Coba lagi beberapa saat.");
+const found = (accountName) => result(200, "found", undefined, { accountName });
 
-  // Mode Asli Flip Bank Account Inquiry
-  const isSandbox = process.env.FLIP_ENV === "sandbox";
-  const host = isSandbox ? "bigflip.id/big_sandbox_api" : "bigflip.id/api";
-  const url = `https://${host}/v2/disbursement/bank-account-inquiry`;
-  const authHeader = "Basic " + Buffer.from(`${secretKey}:`).toString("base64");
+const flipStatusMessages = {
+  INVALID_ACCOUNT_NUMBER: "Nomor rekening tidak valid atau tidak ditemukan di bank tersebut.",
+  CLOSED: "Rekening ini dilaporkan sudah ditutup oleh bank.",
+  BLACK_LISTED: "Rekening ini masuk daftar blokir penyedia.",
+  SUSPECTED_ACCOUNT: "Rekening ini ditandai mencurigakan oleh penyedia. Berhati-hatilah.",
+  TOP_UP_LIMIT_EXCEEDED: "Akun e-wallet ini sudah mencapai batas top-up.",
+  FAILED: "Bank tujuan sedang tidak dapat dihubungi. Silakan coba lagi nanti.",
+  PENDING: "Pemeriksaan masih diproses. Silakan coba lagi beberapa saat."
+};
 
-  const bodyParams = new URLSearchParams();
-  bodyParams.append("account_number", accountNumber);
-  bodyParams.append("bank_code", bankCode);
+async function flipInquiry(code, accountNumber) {
+  const secretKey = process.env.FLIP_SECRET_KEY; // API key Flip diisi di file .env baris FLIP_SECRET_KEY=
+  if (!secretKey) return notConfigured("FLIP_SECRET_KEY");
 
-  const response = await fetch(url, {
+  const response = await fetch(`${FLIP_BASE_URL}/v2/disbursement/bank-account-inquiry`, {
     method: "POST",
     headers: {
-      "Authorization": authHeader,
-      "Content-Type": "application/x-www-form-urlencoded"
+      "Authorization": "Basic " + Buffer.from(`${secretKey}:`).toString("base64"),
+      "Content-Type": "application/json",
+      "Accept": "application/json; charset=UTF-8"
     },
-    body: bodyParams.toString()
+    body: JSON.stringify({ account_number: accountNumber, bank_code: code }),
+    signal: AbortSignal.timeout(TIMEOUT_MS)
   });
 
+  if (response.status === 401) return authError();
+  if (response.status === 429) return rateLimited();
+  if (response.status === 422) return result(400, "invalid", "Data ditolak penyedia. Periksa bank dan nomor rekening.");
+  if (!response.ok) throw new Error(`Flip HTTP ${response.status}`);
+
   const data = await response.json();
+  if (data.status === "SUCCESS" && data.account_holder) return found(data.account_holder);
+  return result(200, "not_found", flipStatusMessages[data.status] || "Rekening tidak dapat diverifikasi.");
+}
 
-  if (data && data.status === "SUCCESS" && data.account_holder) {
-    return {
-      status: "found",
-      accountName: data.account_holder,
-      providerReference: String(data.id || "FLIP-VERIFIED")
-    };
+async function reybongInquiry(params) {
+  const apiKey = process.env.REYBONG_API_KEY; // API key reybong diisi di file .env baris REYBONG_API_KEY=
+  if (!apiKey) return notConfigured("REYBONG_API_KEY");
+
+  const url = new URL(REYBONG_BASE_URL);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+
+  const response = await fetch(url, {
+    headers: { "X-API-Key": apiKey, "Accept": "application/json" },
+    signal: AbortSignal.timeout(TIMEOUT_MS)
+  });
+
+  if (response.status === 401 || response.status === 403) return authError();
+  if (response.status === 429) return rateLimited();
+
+  const data = await response.json().catch(() => null);
+  if (!data) throw new Error(`Reybong HTTP ${response.status}`);
+
+  const name = String(data.data?.nama ?? data.data?.account_name ?? "").trim();
+  if (data.success === true && name) return found(name);
+
+  console.error("Reybong gagal:", JSON.stringify({
+    http: response.status, success: data.success, message: data.message, error: data.error,
+    bank_code: data.bank_code, remaining_today: data.quota?.remaining_today
+  }));
+  const message = [data.message, data.error].find(m => typeof m === "string");
+  return result(200, "not_found", message || "Rekening tidak ditemukan atau tidak dapat diverifikasi.");
+}
+
+function inquiry(type, code, number) {
+  if (PROVIDER === "reybong") {
+    return reybongInquiry(type === "bank" ? { bank: code, rekening: number } : { ewallet: code, no: number });
   }
-
-  if (data && data.status === "PENDING") {
-    return {
-      status: "not_found",
-      message: "Permintaan sedang diproses oleh bank. Silakan klik Cek Sekarang sekali lagi."
-    };
-  }
-
-  return {
-    status: "not_found",
-    message: data?.message || "Nomor rekening atau akun e-wallet tidak ditemukan."
-  };
+  return flipInquiry(code, number);
 }
 
 app.post("/api/lookup", lookupLimiter, async (req, res) => {
@@ -151,17 +145,16 @@ app.post("/api/lookup", lookupLimiter, async (req, res) => {
     return res.status(400).json({ status: "invalid", message: "Periksa jenis layanan, penyedia, dan nomor. Masukkan angka saja (5–25 digit)." });
   }
 
-  const mappedCode = flipCodeMap[provider] || provider.toLowerCase();
+  const code = type === "bank" ? (bankCodes.has(provider) ? provider : null) : walletCodes[provider];
+  if (!code) {
+    return res.status(400).json({ status: "invalid", message: "Penyedia tidak dikenal. Pilih dari daftar." });
+  }
 
   try {
-    const result = await queryFlipInquiry({ bankCode: mappedCode, accountNumber });
-
-    if (result.status === "found") {
-      return res.json(result);
-    }
-
-    return res.status(404).json(result);
-  } catch (_error) {
+    const { httpStatus, ...body } = await inquiry(type, code, accountNumber);
+    return res.status(httpStatus).json(body);
+  } catch (error) {
+    console.error("Lookup gagal:", error.message);
     return res.status(502).json({ status: "provider_error", message: "Penyedia validasi sedang tidak dapat dihubungi. Silakan coba lagi." });
   }
 });
@@ -169,4 +162,4 @@ app.post("/api/lookup", lookupLimiter, async (req, res) => {
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
 const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log(`CEK REKENING ONLINE berjalan di http://localhost:${port}`));
+app.listen(port, () => console.log(`CEK REKENING ONLINE berjalan di http://localhost:${port} (penyedia: ${PROVIDER})`));
